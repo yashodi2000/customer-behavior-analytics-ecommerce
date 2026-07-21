@@ -263,7 +263,6 @@ Use social media pixels to retarget abandoners with dynamic ads featuring brands
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
-├── events.csv
 ├── notebooks/
 │   └── ecommerce_case_study_analysis.ipynb
 └── outputs/
@@ -276,6 +275,11 @@ Use social media pixels to retarget abandoners with dynamic ads featuring brands
     ├── user_segments.csv
     └── low_conversion_products.csv
 ```
+## 📂 Dataset
+
+The `events.csv` dataset is not included in this repository due to its large file size.
+
+To run the notebook, download the dataset separately and place it in the project directory.
 
 ---
 
