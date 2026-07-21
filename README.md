@@ -152,8 +152,6 @@ The notebook follows this structured workflow (11 sections):
 
 ### Segmentation Method
 
-### Segmentation Method
-
 - **View-Only Users:** Users who generated only view events without cart or purchase activity.
 - **Cart Abandoners:** Users who added products to cart but did not complete a purchase.
 - **Single-Purchase Buyers:** Users with exactly one purchase event.
