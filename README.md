@@ -60,11 +60,12 @@ Each row represents a single user action.
 | Total purchases | Count of `purchase` events | `count(event_type == 'purchase')` |
 | Total revenue | Revenue from purchase events only | `sum(price where event_type == 'purchase')` |
 | Average order value | Average revenue per purchase | `total_revenue / total_purchases` |
-| Conversion rate | Share of all users who purchased | `purchasing_users / total_users` |
-| View-to-cart user rate | Users who carted vs. users who viewed | `cart_users / view_users` |
-| Cart-to-purchase user rate | How efficiently carts become orders | `purchasing_users / cart_users` |
-| Cart-to-purchase event rate | Purchase events vs. cart events | `total_purchases / total_carts` |
-| Overall funnel conversion | Purchasing users vs. all viewed users | `purchasing_users / view_users` |
+| User Purchase Conversion Rate | Share of users who completed a purchase | `purchasing_users / total_users` |
+| View-to-Cart User Rate | Users who added products to cart among viewers | `cart_users / view_users` |
+| Cart-to-Purchase User Rate | Users who purchased among cart users | `purchasing_users / cart_users` |
+| View-to-Purchase Conversion Rate | Users who purchased among viewers | `purchasing_users / view_users` |
+| Cart-to-Purchase Event Conversion Rate | Purchase events compared with cart events | `total_purchases / total_carts` |
+| Average Revenue Per User (ARPU) | Revenue generated per unique user | `total_revenue / total_users` |
 
 ---
 
@@ -109,7 +110,7 @@ The notebook follows this structured workflow (11 sections):
 6. **Exploratory Data Analysis** — Event distributions, time trends, top brands/categories/products
 7. **Funnel Analysis** — Measure user drop-off at each stage (view → cart → purchase)
 8. **Customer Behavior Analysis** — Segment users by action patterns (browsers, abandoners, buyers)
-9. **Dashboard Prototype** — Analyst-facing 2×3 matplotlib summary dashboard
+9. **Static Analytical Dashboard Prototype** — Analyst-facing 2×3 matplotlib summary dashboard
 10. **Export Analyst Outputs** — Save all results as CSVs to `/outputs`
 11. **Final Business Recommendations** — Translate findings into prioritized action items
 
@@ -126,7 +127,7 @@ The notebook follows this structured workflow (11 sections):
 | Total Revenue | $5,125,113.92 |
 | Total Purchases | 37,343 |
 | Average Order Value (AOV) | $137.24 |
-| Overall Conversion Rate | 5.23% |
+| View-to-Purchase Conversion Rate | 5.23% |
 | View-to-Cart User Rate | 9.08% |
 | Cart-to-Purchase User Rate | 57.65% |
 | Cart-to-Purchase Event Rate | 69.11% |
@@ -135,17 +136,30 @@ The notebook follows this structured workflow (11 sections):
 
 ### 2. Funnel Drop-off Analysis
 
-| Funnel Stage | Unique Users | Conversion from Previous | Drop-off |
-|---|---|---|---|
-| Product Views | 406,863 | 100.00% | — |
-| Cart Additions | 36,952 | 9.08% | 90.92% |
-| Purchase Completion | 21,304 | 57.65% | 42.35% |
+| Funnel Stage | Unique Users | Conversion from Previous Stage | Drop-off |
+|---|---:|---:|---:|
+| Viewed Products | 406,863 | 100.00% | — |
+| Added Products to Cart | 36,952 | 9.08% | 90.92% |
+| Completed Purchase | 21,304 | 57.65% | 42.35% |
 
-> ⚠️ **Critical Friction Point:** Over **90.92%** of users browse products but never add a single item to their cart. However, once a user adds an item to their cart, **57.65%** complete a purchase — indicating high purchase intent post-cart.
+> ⚠️ **Critical Friction Point:** Over **90.92%** of users who viewed products did not add any items to their cart, indicating a major drop-off at the browsing-to-cart stage. However, users who added items to their cart showed strong purchase intent, with **57.65%** completing a purchase.
+
+> **Note:** Funnel conversion rates are calculated using unique users at each stage. A small difference exists between total users and viewed users because some users generated cart or purchase events without a recorded product view event.
 
 ---
 
 ### 3. Customer Segments
+
+### Segmentation Method
+
+### Segmentation Method
+
+- **View-Only Users:** Users who generated only view events without cart or purchase activity.
+- **Cart Abandoners:** Users who added products to cart but did not complete a purchase.
+- **Single-Purchase Buyers:** Users with exactly one purchase event.
+- **Loyal Multi-Buyers:** Users with multiple purchase events.
+- **High-Value Users:** Users identified as the highest revenue contributors based on their total purchase value.
+
 
 | Segment | Users | Share |
 |---|---|---|
@@ -153,7 +167,9 @@ The notebook follows this structured workflow (11 sections):
 | Cart Abandoners | 16,896 | 4.15% |
 | Single-Purchase Buyers | 13,598 | 3.34% |
 | Loyal Multi-Buyers | 7,706 | 1.89% |
-| High-Value Users (Top 10%) | 2,131 | 0.52% |
+| High-Value Users (Top Revenue Contributors) | 2,131 | 0.52% |
+
+> High-Value Users are identified based on total revenue contribution from purchase events.
 
 ---
 
@@ -179,7 +195,7 @@ The notebook follows this structured workflow (11 sections):
 | Asus | $330,147.11 | 1,261 |
 | Sapphire | $306,192.94 | 917 |
 
-> ⚠️ **Data Quality Risk:** Missing brand data accounts for **$594,720.15 (11.60%)** and missing category data for **$493,896.91 (9.64%)** of total revenue — ~21% combined unattributed revenue.
+> **⚠️ Data Quality Risk:** Missing brand and category information creates significant revenue attribution gaps. Improving product metadata completeness is important for accurate product, brand, and category reporting.
 
 ---
 
@@ -195,7 +211,7 @@ Products attracting 500+ views with 0 purchases:
 | 1674260 | 946 | 0 | 0.00% |
 | 589968 | 891 | 0 | 0.00% |
 
-> 💡 These products have pre-qualified traffic that is failing to convert — likely due to broken checkout, out-of-stock status, uncompetitive pricing, or poor product page quality.
+> 💡 These products have pre-qualified traffic that is failing to convert — Possible causes include pricing issues, product page quality problems, stock availability issues, or mismatch between user intent and product offering.
 
 ---
 
@@ -221,6 +237,25 @@ Use social media pixels to retarget abandoners with dynamic ads featuring brands
 ### 4. Fix Data Quality & Catalog Completeness
 - Make `brand` and `category_code` mandatory fields in the PIM system before a product can go live.
 - Run regular backfills mapping `category_id` values to missing `category_code` and brand names via a lookup dictionary.
+
+---
+
+## Limitations
+
+- Customer demographic information is not available.
+- Marketing source/channel attribution is unavailable.
+- Inventory availability data was not included.
+- Analysis is based on recorded user events only and may not capture offline behavior.
+  
+---
+
+## Future Enhancements
+
+- Build an interactive dashboard using Power BI or Tableau
+- Develop purchase prediction models using machine learning
+- Implement customer lifetime value analysis
+- Perform cohort retention analysis
+- Create personalized product recommendation models
 
 ---
 
@@ -284,3 +319,5 @@ Run all cells in the notebook. The pipeline will:
 5. Generate visualizations — event distribution, hourly activity, monthly revenue, daily purchases, top brands/categories/products, funnel bar chart, user segments, dashboard prototype
 6. Perform customer behavioral segmentation
 7. Export 8 analytical CSVs to the `/outputs` folder
+   
+
